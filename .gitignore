@@ -1,0 +1,19 @@
+# Binaries and build outputs
+/loaftap
+/loaftap.exe
+/dist/
+*.out
+*.prof
+*.test
+*.exe
+
+# Local traces & temporary captures
+/.loaftap/
+*.trace.json
+/coverage.txt
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.env
+.env.*
