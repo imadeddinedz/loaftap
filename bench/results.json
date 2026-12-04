@@ -1,0 +1,40 @@
+{
+  "timestamp": "2026-12-04T22:43:01.989306314Z",
+  "goos": "android",
+  "goarch": "arm64",
+  "numCpu": 4,
+  "tier1": {
+    "iterations": 25,
+    "medianMs": 0.58,
+    "madMs": 0.06,
+    "p95Ms": 0.78,
+    "minMs": 0.41,
+    "maxMs": 0.87,
+    "rssBytes": 13279232
+  },
+  "tier2": {
+    "available": true,
+    "browserPath": "chrome",
+    "browserVersion": "Chrome/158.0.8127.107",
+    "iterations": 3,
+    "medianStaticMs": 0,
+    "medianCaptureMs": 1951,
+    "medianTotalMs": 1952,
+    "loafCount": 2,
+    "totalBlockingMs": 88,
+    "unusedCssBytes": 3865,
+    "rssBytes": 17604608
+  },
+  "noiseResistance": {
+    "trials": 100,
+    "samplesPerArm": 7,
+    "seed": 20261204,
+    "naiveMeanFprPct": 16,
+    "loaftapAaFprPct": 0,
+    "loaftapAbTprPct": 81,
+    "meanPValueAa": 0.52,
+    "medianAbsCliffsAa": 0.22,
+    "medianAbsCliffsAb": 0.8,
+    "regressionInjectedMs": 60
+  }
+}
