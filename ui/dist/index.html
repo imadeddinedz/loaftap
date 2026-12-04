@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>loaftap — LoAF, 3P Initiator &amp; Dead Code Forensics</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-brand">
+      <img src="/logo.svg" alt="loaftap logo" width="32" height="32" class="brand-logo">
+      <div>
+        <h1 class="brand-title">loaftap</h1>
+        <p class="brand-subtitle">LoAF Attribution · 3P Initiator DAG · Layout-Verified Pruning</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <span id="source-badge" class="badge badge-info" aria-live="polite">Initializing…</span>
+
+      <label class="sr-only" for="trace-select">Active trace</label>
+      <select id="trace-select" class="select-input" aria-label="Select captured trace"></select>
+
+      <button id="btn-load-demo" type="button" class="btn btn-secondary">Load Demo</button>
+      <button id="btn-toggle-audit" type="button" class="btn btn-primary" aria-expanded="false" aria-controls="audit-drawer">New Audit</button>
+      <button id="btn-theme" type="button" class="btn btn-icon" aria-pressed="true" aria-label="Switch to light theme" title="Toggle dark/light theme">
+        <span id="theme-icon" aria-hidden="true">☀</span>
+        <span id="theme-label">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <section id="audit-drawer" class="drawer" hidden aria-label="Run Live Audit">
+    <form id="audit-form" class="audit-form">
+      <div class="form-row">
+        <div class="form-field form-field-grow">
+          <label for="audit-url">Target URL</label>
+          <input id="audit-url" name="targetUrl" type="url" placeholder="https://example.com" required>
+        </div>
+        <div class="form-field">
+          <label for="audit-iterations">Iterations</label>
+          <input id="audit-iterations" name="iterations" type="number" min="1" max="15" value="3">
+        </div>
+        <div class="form-field">
+          <label for="audit-viewport">Viewport</label>
+          <select id="audit-viewport" name="viewport">
+            <option value="desktop">Desktop (1280×800)</option>
+            <option value="mobile">Mobile (390×844)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-checks">
+        <label class="checkbox-label"><input type="checkbox" name="cdp" checked> CDP Runtime Capture</label>
+        <label class="checkbox-label"><input type="checkbox" name="quarantine" checked> 3P Quarantine A/B</label>
+        <label class="checkbox-label"><input type="checkbox" name="prune" checked> Layout-Verified Prune</label>
+        <label class="checkbox-label"><input type="checkbox" name="resolveSourceMaps" checked> Resolve Source Maps</label>
+      </div>
+      <div class="form-actions">
+        <button id="btn-run-audit" type="submit" class="btn btn-primary">Run Audit</button>
+        <button id="btn-cancel-audit" type="button" class="btn btn-secondary">Cancel</button>
+        <span id="audit-status" class="status-text" aria-live="polite"></span>
+      </div>
+    </form>
+  </section>
+
+  <main id="main-content" class="container">
+    <section class="run-meta card" aria-label="Active Trace Metadata">
+      <div id="trace-meta" class="meta-grid"></div>
+    </section>
+
+    <section class="kpi-strip" aria-label="Key Performance Metrics">
+      <div id="kpi-cards" class="kpi-grid"></div>
+    </section>
+
+    <div class="tabs-shell">
+      <div class="tablist" role="tablist" aria-label="Forensic Views">
+        <button id="tab-flamegraph" role="tab" type="button" aria-selected="true" aria-controls="panel-flamegraph" tabindex="0">LoAF Flamegraph</button>
+        <button id="tab-dag" role="tab" type="button" aria-selected="false" aria-controls="panel-dag" tabindex="-1">3P Initiator DAG</button>
+        <button id="tab-prune" role="tab" type="button" aria-selected="false" aria-controls="panel-prune" tabindex="-1">Dead Code Patch</button>
+        <button id="tab-quarantine" role="tab" type="button" aria-selected="false" aria-controls="panel-quarantine" tabindex="-1">Quarantine A/B</button>
+        <button id="tab-diff" role="tab" type="button" aria-selected="false" aria-controls="panel-diff" tabindex="-1">Diff Scorecard</button>
+        <button id="tab-findings" role="tab" type="button" aria-selected="false" aria-controls="panel-findings" tabindex="-1">Findings &amp; Static</button>
+      </div>
+
+      <section id="panel-flamegraph" role="tabpanel" aria-labelledby="tab-flamegraph" tabindex="0" class="tabpanel">
+        <div class="panel-header">
+          <div>
+            <h2>Long Animation Frames (LoAF) Timeline</h2>
+            <p class="panel-desc">Interactive frame &amp; script attribution timeline. Dashed line marks the 50 ms LoAF threshold; click or press Enter on any bar to inspect source-mapped attribution.</p>
+          </div>
+          <div class="panel-toolbar" role="group" aria-label="Flamegraph filters">
+            <label for="loaf-filter" class="sr-only">Filter scripts</label>
+            <select id="loaf-filter" class="select-input">
+              <option value="all">All LoAF Frames</option>
+              <option value="blocking">Blocking (&gt;50 ms)</option>
+              <option value="3p">3P Scripts Only</option>
+              <option value="1p">1P Scripts Only</option>
+            </select>
+            <label for="loaf-zoom">Zoom</label>
+            <input id="loaf-zoom" type="range" min="1" max="4" step="0.5" value="1">
+            <span id="loaf-zoom-val" class="mono">1×</span>
+          </div>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item"><i class="swatch swatch-1p"></i>1P Script</span>
+          <span class="legend-item"><i class="swatch swatch-3p"></i>3P Script</span>
+          <span class="legend-item"><i class="swatch swatch-reflow"></i>Forced Style/Layout</span>
+          <span class="legend-item"><i class="swatch swatch-blocking"></i>Blocking Portion (&gt;50 ms)</span>
+        </div>
+        <div class="split-layout">
+          <div id="flamegraph-scroll" class="svg-viewport">
+            <svg id="flamegraph-svg" class="chart-svg" role="img" aria-label="LoAF Flamegraph Timeline"></svg>
+          </div>
+          <aside id="loaf-inspector" class="inspector card" aria-live="polite">
+            <h3>Frame / Script Inspector</h3>
+            <p class="muted">Select any frame or script bar in the timeline to inspect source maps, forced reflows, and call sites.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="panel-dag" role="tabpanel" aria-labelledby="tab-dag" tabindex="0" class="tabpanel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>3rd-Party Initiator Dependency Graph (DAG)</h2>
+            <p class="panel-desc">Directed origin lineage from first-party document through transitive third-party loaders. Select an origin node to highlight its upstream/downstream chain.</p>
+          </div>
+          <div class="panel-toolbar">
+            <button id="btn-dag-reset" type="button" class="btn btn-secondary">Clear Selection</button>
+          </div>
+        </div>
+        <div class="svg-viewport">
+          <svg id="dag-svg" class="chart-svg" role="img" aria-label="3P Initiator Directed Acyclic Graph"></svg>
+        </div>
+        <div id="dag-details" class="card mt-md"></div>
+      </section>
+
+      <section id="panel-prune" role="tabpanel" aria-labelledby="tab-prune" tabindex="0" class="tabpanel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Dead CSS / JS Patch Viewer</h2>
+            <p class="panel-desc">Coverage-guided rule pruning verified against headless DOM bounding-box and computed-style invariants.</p>
+          </div>
+          <div class="panel-toolbar">
+            <div id="invariant-badge-slot"></div>
+            <button id="btn-copy-diff" type="button" class="btn btn-secondary">Copy Unified Diff</button>
+          </div>
+        </div>
+        <div id="prune-summary" class="kpi-grid mb-md"></div>
+        <div id="prune-invariant-detail" class="card mb-md"></div>
+        <div class="split-layout split-equal">
+          <div class="card">
+            <h3>Pruned File Hunks</h3>
+            <div id="prune-hunks"></div>
+          </div>
+          <div class="card">
+            <h3>Coverage Waste by Asset</h3>
+            <div id="coverage-breakdown"></div>
+          </div>
+        </div>
+        <div class="card mt-md">
+          <h3>Unified Patch Diff</h3>
+          <pre id="unified-diff-view" class="diff-viewer" tabindex="0"></pre>
+        </div>
+      </section>
+
+      <section id="panel-quarantine" role="tabpanel" aria-labelledby="tab-quarantine" tabindex="0" class="tabpanel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>HAR-Pinned 3P Quarantine A/B Comparison</h2>
+            <p class="panel-desc">Deterministic two-arm isolation comparing 1P-Only (third-party origins blocked) against 1P+3P using pinned local HAR responses.</p>
+          </div>
+        </div>
+        <div id="quarantine-root"></div>
+      </section>
+
+      <section id="panel-diff" role="tabpanel" aria-labelledby="tab-diff" tabindex="0" class="tabpanel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Statistical Diff Scorecard</h2>
+            <p class="panel-desc">Mann-Whitney U &amp; Cliff's Delta regression gates across base and PR captures, including origin byte shifts and transitive host drift.</p>
+          </div>
+          <div class="panel-toolbar">
+            <label for="diff-base-select">Base</label>
+            <select id="diff-base-select" class="select-input"></select>
+            <label for="diff-pr-select">PR</label>
+            <select id="diff-pr-select" class="select-input"></select>
+            <button id="btn-run-diff" type="button" class="btn btn-primary">Compare</button>
+            <button id="btn-demo-diff" type="button" class="btn btn-secondary">Demo Diff</button>
+          </div>
+        </div>
+        <div id="diff-root"></div>
+      </section>
+
+      <section id="panel-findings" role="tabpanel" aria-labelledby="tab-findings" tabindex="0" class="tabpanel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Diagnostic Findings &amp; Tier-1 Static Audit</h2>
+            <p class="panel-desc">Actionable LoAF, forced-reflow, render-blocking, and dead-byte rules mapped to origins and source locations.</p>
+          </div>
+        </div>
+        <div id="findings-root"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
