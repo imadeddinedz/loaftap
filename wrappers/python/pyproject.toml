@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loaftap-cli"
+version = "0.1.0"
+description = "Python CLI launcher for the native loaftap W3C LoAF attribution & PR regression tool."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+keywords = ["loaftap", "loaf", "web-performance", "inp", "mcp"]
+
+[project.scripts]
+loaftap = "loaftap_cli.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["loaftap_cli*"]

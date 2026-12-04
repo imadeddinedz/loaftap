@@ -1,0 +1,60 @@
+loaftap v1.0  http://127.0.0.1:39507/bloated
+Mode: quarantine | Iterations: 1 | Viewport: 1280x800 (mobile=false) | Total: 1974.0ms | Browser: Chrome/158.0.8127.107
+
+Summary Metrics
+------------------------------------------------------------------------
+  TTFB / FCP / LCP:    1.4ms / 240.0ms / 240.0ms
+  LCP Element:         p
+  CLS / INP:           0.000 / 112.0ms
+  LoAF Stalls:         2 frames | total 238.8ms | blocking 88.0ms | p95 46.2ms
+  Forced Reflows:      1
+  DOM / JS Heap:       29 nodes / 1019.5KB
+  Transfer:            11.0KB
+  JS (Used/Unused):    3.2KB total / 0B unused
+  CSS (Used/Unused):   5.2KB total / 3.8KB unused
+  Console Errors:      0
+
+Static HTML5 Audit
+------------------------------------------------------------------------
+  HTTP / HTML Size:    200 / 1.3KB
+  Blocking Head JS:    2 (1 async/defer)
+  Blocking CSS:        1 (0 preload hints)
+  Missing img dims:    1
+  Inline JS / CSS:     0B / 0B (JSON-LD: 0)
+  External Origins:    1 (http://127.0.0.1:44797)
+
+Origin Attribution Ledger
+ORIGIN                       CAT  VENDOR              XFER UNUSED_JS  BLOCK_MS  SHARE
+-------------------------------------------------------------------------------------
+127.0.0.1:39507              1P   127.0.0.1         10.2KB        0B      53.0  60.2%
+127.0.0.1:44797              3P   127.0.0.1           536B        0B      35.0  39.8%
+127.0.0.1:35715              3P   127.0.0.1           359B        0B       0.0   0.0%
+
+Top Long Animation Frames (2/2)
+------------------------------------------------------------------------
+  #1 @686.0ms  dur=99.2ms  blocking=46.2ms  style+layout=785.1ms  trigger=frame
+      - [1p] BUTTON#checkout-btn.onclick (src/components/CartDrawer.ts:42:2 openCartDrawer) dur=94.9ms reflow=0.8ms
+  #2 @76.0ms  dur=139.6ms  blocking=41.8ms  style+layout=188.7ms  trigger=frame
+      - [1p] http://127.0.0.1:39507/assets/hea... (http://127.0.0.1:39507/assets/head-boot.js) dur=12.5ms
+      - [3p] http://127.0.0.1:44797/tag-manage... (http://127.0.0.1:44797/tag-manager.js) dur=64.3ms
+
+3P Quarantine Scorecard (1P-Only vs 1P+3P)
+------------------------------------------------------------------------
+  Arms / Pinned:       1 iterations/arm | 7 pinned assets
+  1P-Only LCP / Block: 216.0ms / 61.0ms
+  1P+3P   LCP / Block: 240.0ms / 88.0ms
+  3P Tax Delta:        LCP +24.0ms | Blocking +27.0ms | LoAF +0 | Transfer +764B
+  Blocking Stats:      p=1.0000 | Cliff's d=1.00 (large) | sig=false
+  Unauthorized 3P:     127.0.0.1:35715
+
+Dead-Code Pruner
+------------------------------------------------------------------------
+  Layout Invariant:    VERIFIED (elements=16, maxBoxDelta=0.00px, styleMismatches=0, consoleErrs=0)
+  Savings:             3.8KB across 1 file(s), 30 rules removed
+  - assets/theme.css (css): 5.2KB -> 1.4KB (saved 3.8KB, removed 30 rules)
+
+Findings (1)
+------------------------------------------------------------------------
+  [HIGH    ] [BLOCKING_HEAD_SCRIPT] Render-blocking head scripts (2)
+      Found 2 synchronous <script> tag(s) in <head> without async/defer.
+      source=/assets/head-boot.js

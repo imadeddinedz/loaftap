@@ -1,0 +1,29 @@
+{
+  "name": "loaftap",
+  "version": "0.1.0",
+  "description": "Zero-bloat W3C LoAF attribution, 3P quarantine, dead CSS pruning, and Mann-Whitney U PR regression CLI.",
+  "bin": {
+    "loaftap": "bin/loaftap.js"
+  },
+  "files": [
+    "bin/",
+    "README.md"
+  ],
+  "keywords": [
+    "loaf",
+    "performance",
+    "inp",
+    "core-web-vitals",
+    "lighthouse-alternative",
+    "cdp",
+    "mcp"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/imadeddinedz/loaftap"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,171 @@
+name: "loaftap Performance & LoAF Audit"
+description: "Run W3C LoAF attribution, 3P quarantine, dead CSS pruning, and Mann-Whitney U PR regression gates."
+author: "imadeddinedz"
+branding:
+  icon: "activity"
+  color: "blue"
+
+inputs:
+  mode:
+    description: "Command to run: audit | quarantine | diff"
+    required: false
+    default: "audit"
+  target-url:
+    description: "Target URL for audit/quarantine"
+    required: false
+    default: ""
+  base-url:
+    description: "Base URL or trace JSON path for diff"
+    required: false
+    default: ""
+  pr-url:
+    description: "PR URL or trace JSON path for diff"
+    required: false
+    default: ""
+  cdp:
+    description: "Enable headless Chromium CDP capture"
+    required: false
+    default: "true"
+  iterations:
+    description: "Number of capture iterations"
+    required: false
+    default: "3"
+  mobile:
+    description: "Emulate mobile viewport (390x844)"
+    required: false
+    default: "false"
+  prune:
+    description: "Run layout-verified dead CSS pruner"
+    required: false
+    default: "false"
+  allowed-3p-hosts:
+    description: "Comma-separated allowlisted 3P hostnames"
+    required: false
+    default: ""
+  fail-on-3p-drift:
+    description: "Fail with exit code 1 if unauthorized 3P hosts appear"
+    required: false
+    default: "false"
+  max-blocking-delta-ms:
+    description: "Max allowed LoAF blocking delta in ms (diff mode)"
+    required: false
+    default: "0"
+  max-lcp-delta-ms:
+    description: "Max allowed LCP delta in ms (diff mode)"
+    required: false
+    default: "0"
+  max-cls-delta:
+    description: "Max allowed CLS delta (diff mode)"
+    required: false
+    default: "0"
+  sarif-file:
+    description: "Optional path to write SARIF 2.1.0 JSON"
+    required: false
+    default: "loaftap.sarif"
+  markdown-file:
+    description: "Optional path to write Markdown report"
+    required: false
+    default: "loaftap-report.md"
+  json-file:
+    description: "Optional path to write JSON artifact"
+    required: false
+    default: "loaftap-report.json"
+  version:
+    description: "loaftap release tag to install (or 'source' to build from repo)"
+    required: false
+    default: "latest"
+
+outputs:
+  sarif-file:
+    description: "Path to generated SARIF 2.1.0 file"
+    value: ${{ steps.run.outputs.sarif_file }}
+  markdown-file:
+    description: "Path to generated Markdown file"
+    value: ${{ steps.run.outputs.markdown_file }}
+  json-file:
+    description: "Path to generated JSON file"
+    value: ${{ steps.run.outputs.json_file }}
+  exit-code:
+    description: "loaftap exit code (0 pass, 1 gate fail, 2 error)"
+    value: ${{ steps.run.outputs.exit_code }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Go (when building from source)
+      if: ${{ inputs.version == 'source' }}
+      uses: actions/setup-go@v5
+      with:
+        go-version-file: ${{ github.action_path }}/go.mod
+        cache: false
+
+    - name: Install loaftap
+      shell: bash
+      run: |
+        BIN_DIR="${{ runner.temp }}/loaftap-bin"
+        mkdir -p "$BIN_DIR"
+        if [ "${{ inputs.version }}" = "source" ]; then
+          go build -C "${{ github.action_path }}" -o "${BIN_DIR}/loaftap" ./cmd/loaftap
+        else
+          LOAFTAP_VERSION="${{ inputs.version }}" LOAFTAP_INSTALL_DIR="$BIN_DIR" \
+            bash "${{ github.action_path }}/scripts/install.sh"
+        fi
+        echo "$BIN_DIR" >> "$GITHUB_PATH"
+
+    - name: Run loaftap
+      id: run
+      shell: bash
+      run: |
+        set +e
+        ARGS=("${{ inputs.mode }}")
+
+        if [ "${{ inputs.mode }}" = "diff" ]; then
+          ARGS+=("--base" "${{ inputs.base-url }}" "--pr" "${{ inputs.pr-url }}")
+          ARGS+=("--max-blocking-delta-ms" "${{ inputs.max-blocking-delta-ms }}")
+          ARGS+=("--max-lcp-delta-ms" "${{ inputs.max-lcp-delta-ms }}")
+          ARGS+=("--max-cls-delta" "${{ inputs.max-cls-delta }}")
+          if [ "${{ inputs.cdp }}" = "false" ]; then
+            ARGS+=("--static")
+          fi
+        else
+          ARGS+=("--url" "${{ inputs.target-url }}")
+          if [ "${{ inputs.cdp }}" = "true" ]; then
+            ARGS+=("--cdp")
+          fi
+          if [ "${{ inputs.prune }}" = "true" ]; then
+            ARGS+=("--prune")
+          fi
+        fi
+
+        ARGS+=("--iterations" "${{ inputs.iterations }}")
+        if [ "${{ inputs.mobile }}" = "true" ]; then
+          ARGS+=("--mobile")
+        fi
+        if [ -n "${{ inputs.allowed-3p-hosts }}" ]; then
+          ARGS+=("--allowed-3p" "${{ inputs.allowed-3p-hosts }}")
+        fi
+        if [ "${{ inputs.fail-on-3p-drift }}" = "true" ]; then
+          ARGS+=("--fail-on-3p-drift")
+        fi
+        if [ -n "${{ inputs.sarif-file }}" ]; then
+          ARGS+=("--sarif-out" "${{ inputs.sarif-file }}")
+        fi
+        if [ -n "${{ inputs.markdown-file }}" ]; then
+          ARGS+=("--markdown-out" "${{ inputs.markdown-file }}")
+        fi
+        if [ -n "${{ inputs.json-file }}" ]; then
+          ARGS+=("--json-out" "${{ inputs.json-file }}")
+        fi
+
+        loaftap "${ARGS[@]}"
+        RC=$?
+
+        echo "exit_code=${RC}" >> "$GITHUB_OUTPUT"
+        echo "sarif_file=${{ inputs.sarif-file }}" >> "$GITHUB_OUTPUT"
+        echo "markdown_file=${{ inputs.markdown-file }}" >> "$GITHUB_OUTPUT"
+        echo "json_file=${{ inputs.json-file }}" >> "$GITHUB_OUTPUT"
+
+        if [ -f "${{ inputs.markdown-file }}" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          cat "${{ inputs.markdown-file }}" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit "$RC"

@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build UI bundle (if present)
+        shell: bash
+        run: |
+          if [ -f ui/package.json ]; then
+            npm --prefix ui ci && npm --prefix ui run build
+          fi
+
+      - name: Go vet
+        run: go vet ./...
+
+      - name: Go test (race on Linux/macOS)
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            go test -v ./...
+          else
+            go test -race -v ./...
+          fi
+
+      - name: Build binary
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            go build -o loaftap.exe ./cmd/loaftap
+          else
+            go build -o loaftap ./cmd/loaftap
+          fi
+      - name: Smoke CLI commands
+        shell: bash
+        run: |
+          BIN="./loaftap"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            BIN="./loaftap.exe"
+          fi
+          "$BIN" doctor && "$BIN" skill >/dev/null
+
+  package-smoke:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Validate wrappers syntax
+        run: |
+          node --check wrappers/npm/bin/loaftap.js
+          python3 -B -m py_compile wrappers/python/loaftap_cli/cli.py
+          sh -n scripts/install.sh
+
+      - name: GoReleaser snapshot check
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: "~> 2"
+          args: release --snapshot --clean

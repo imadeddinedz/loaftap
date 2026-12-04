@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 838 240" width="838" height="240" role="img" aria-label="loaftap Origin Initiator DAG">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b949e"/>
+  </marker>
+  <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f85149"/>
+  </marker>
+  <style>
+    .title { font: 600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; fill: #e6edf3; }
+    .subtitle { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; fill: #8b949e; }
+    .legend { font: 500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; fill: #c9d1d9; }
+    .axis { font: 400 10px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #8b949e; }
+    .barlabel { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #ffffff; }
+    .scriptlabel { font: 500 10px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #0d1117; }
+    .nodetitle { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #e6edf3; }
+    .nodesub { font: 400 10px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #8b949e; }
+  </style>
+</defs>
+<rect width="838" height="240" fill="#0d1117" rx="8"/>
+<text x="28.0" y="30" class="title">loaftap Origin Initiator DAG — http://127.0.0.1:39507/bloated</text>
+<text x="28.0" y="50" class="subtitle">Origins: 3 | Initiator Edges: 5 | Max Chain Depth: 2</text>
+<g><title>http://127.0.0.1:39507 -&gt; http://127.0.0.1:39507 (Script, blocked=false)</title><path d="M 133.0 130.0 C 133.0 130.0, 133.0 72.0, 133.0 72.0" fill="none" stroke="#484f58" stroke-width="1.6" marker-end="url(#arrow)"/></g>
+<g><title>http://127.0.0.1:39507 -&gt; http://127.0.0.1:39507 (Image, blocked=false)</title><path d="M 133.0 130.0 C 133.0 130.0, 133.0 72.0, 133.0 72.0" fill="none" stroke="#484f58" stroke-width="1.6" marker-end="url(#arrow)"/></g>
+<g><title>http://127.0.0.1:39507 -&gt; http://127.0.0.1:39507 (Stylesheet, blocked=false)</title><path d="M 133.0 130.0 C 133.0 130.0, 133.0 72.0, 133.0 72.0" fill="none" stroke="#484f58" stroke-width="1.6" marker-end="url(#arrow)"/></g>
+<g><title>http://127.0.0.1:39507 -&gt; http://127.0.0.1:44797 (Script, blocked=false)</title><path d="M 238.0 101.0 C 276.0 101.0, 276.0 101.0, 314.0 101.0" fill="none" stroke="#d29922" stroke-width="1.6" marker-end="url(#arrow)"/></g>
+<g><title>http://127.0.0.1:44797 -&gt; http://127.0.0.1:35715 (Script, blocked=false)</title><path d="M 524.0 101.0 C 562.0 101.0, 562.0 101.0, 600.0 101.0" fill="none" stroke="#d29922" stroke-width="1.6" marker-end="url(#arrow)"/></g>
+<g><title>http://127.0.0.1:39507 (1p) transfer=10.2KB blocking=53.0ms</title><rect x="28.0" y="72.0" width="210.0" height="58.0" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/><rect x="29.0" y="78.0" width="4" height="46.0" rx="2" fill="#58a6ff"/><text x="40.0" y="95.0" class="nodetitle">127.0.0.1:39507</text><text x="40.0" y="114.0" class="nodesub">127.0.0.1 | 10.2KB</text></g>
+<g><title>http://127.0.0.1:44797 (3p) transfer=536B blocking=35.0ms</title><rect x="314.0" y="72.0" width="210.0" height="58.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.4"/><rect x="315.0" y="78.0" width="4" height="46.0" rx="2" fill="#d29922"/><text x="326.0" y="95.0" class="nodetitle">127.0.0.1:44797</text><text x="326.0" y="114.0" class="nodesub">127.0.0.1 | 536B</text></g>
+<g><title>http://127.0.0.1:35715 (3p) transfer=359B blocking=0.0ms</title><rect x="600.0" y="72.0" width="210.0" height="58.0" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.4"/><rect x="601.0" y="78.0" width="4" height="46.0" rx="2" fill="#d29922"/><text x="612.0" y="95.0" class="nodetitle">127.0.0.1:35715</text><text x="612.0" y="114.0" class="nodesub">127.0.0.1 | 359B</text></g>
+</svg>
