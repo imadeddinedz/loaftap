@@ -77,11 +77,23 @@ func FindBrowser(explicit string) (string, error) {
 	var candidates []string
 	switch runtime.GOOS {
 	case "android":
-		candidates = []string{
-			"/data/user/0/com.agy/files/runtime/bin/chrome",
-			"/data/user/0/com.agy/files/usr/bin/chromium",
-			"/data/user/0/com.agy/files/usr/bin/chromium-browser",
+		if home, err := os.UserHomeDir(); err == nil && home != "" {
+			candidates = append(candidates,
+				filepath.Join(home, "runtime", "bin", "chrome"),
+				filepath.Join(home, "usr", "bin", "chromium"),
+				filepath.Join(home, "usr", "bin", "chromium-browser"),
+			)
 		}
+		if prefix := strings.TrimSpace(os.Getenv("PREFIX")); prefix != "" {
+			candidates = append(candidates,
+				filepath.Join(prefix, "bin", "chromium"),
+				filepath.Join(prefix, "bin", "chromium-browser"),
+			)
+		}
+		candidates = append(candidates,
+			"/data/data/com.termux/files/usr/bin/chromium",
+			"/data/data/com.termux/files/usr/bin/chromium-browser",
+		)
 	case "darwin":
 		candidates = []string{
 			"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
