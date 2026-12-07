@@ -41,18 +41,18 @@ html[data-theme="light"] {
   --text: #0f172a;
   --text-muted: #475569;
 
-  --accent: #0284c7;
-  --accent-strong: #0369a1;
+  --accent: #0369a1;
+  --accent-strong: #075985;
   --accent-contrast: #ffffff;
 
-  --ok: #059669;
-  --ok-bg: rgba(5, 150, 105, 0.12);
+  --ok: #047857;
+  --ok-bg: rgba(4, 120, 87, 0.12);
   --warn: #b45309;
-  --warn-bg: rgba(217, 119, 6, 0.14);
+  --warn-bg: rgba(180, 83, 9, 0.14);
   --bad: #be123c;
-  --bad-bg: rgba(225, 29, 72, 0.12);
+  --bad-bg: rgba(190, 18, 60, 0.12);
   --info: #0369a1;
-  --info-bg: rgba(2, 132, 199, 0.12);
+  --info-bg: rgba(3, 105, 161, 0.12);
 
   --color-1p: #0284c7;
   --color-3p: #ea580c;

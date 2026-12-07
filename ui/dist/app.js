@@ -710,7 +710,7 @@ const state = {
   summaries: [],
   activeTrace: null,
   activeIndex: -1,
-  isDemo: true,
+  isDemo: false,
   diffReport: null,
   selectedLoafId: null,
   selectedOrigin: null
@@ -846,10 +846,10 @@ async function bootstrap() {
     if (state.summaries.length > 0) {
       await loadTraceByIndex(0);
     } else {
-      loadDemoTrace();
+      renderEmptyState("No server traces captured yet. Run loaftap audit <url> or open New Audit to measure real browser metrics.");
     }
   } catch {
-    loadDemoTrace();
+    renderEmptyState("Static UI mode: no backend server attached. Run loaftap ui or click Load Demo explicitly.");
   }
 }
 
@@ -866,9 +866,13 @@ function renderTraceSelectors() {
   [select, baseSel, prSel].forEach((el) => { el.innerHTML = ""; });
 
   if (state.summaries.length === 0) {
+    const emptyOpt = document.createElement("option");
+    emptyOpt.value = "";
+    emptyOpt.textContent = "No traces (Ready)";
+    select.appendChild(emptyOpt);
     const opt = document.createElement("option");
     opt.value = "demo";
-    opt.textContent = "Demo Trace (Built-in)";
+    opt.textContent = "Synthetic Fixture (Opt-in)";
     select.appendChild(opt);
     [baseSel, prSel].forEach((el) => {
       const o = document.createElement("option");
@@ -916,13 +920,74 @@ function loadDemoTrace() {
 
 function updateSourceBadge() {
   const badge = $("source-badge");
-  if (state.isDemo) {
+  if (!state.activeTrace) {
+    badge.className = "badge badge-info";
+    badge.textContent = "Ready (0 Traces)";
+  } else if (state.isDemo) {
     badge.className = "badge badge-warn";
-    badge.textContent = "Demo Sample Trace";
+    badge.textContent = "Synthetic Fixture";
   } else {
     badge.className = "badge badge-ok";
     badge.textContent = `Live Trace #${state.activeIndex}`;
   }
+}
+
+function renderEmptyState(message) {
+  state.activeTrace = null;
+  state.activeIndex = -1;
+  state.isDemo = false;
+  state.diffReport = null;
+  state.selectedLoafId = null;
+  state.selectedOrigin = null;
+  updateSourceBadge();
+
+  $("trace-meta").innerHTML = `
+    <div class="meta-item"><span class="meta-label">Target URL</span><span class="meta-value mono">None</span></div>
+    <div class="meta-item"><span class="meta-label">Mode</span><span class="meta-value">Ready (idle)</span></div>
+    <div class="meta-item"><span class="meta-label">Viewport</span><span class="meta-value">-</span></div>
+    <div class="meta-item"><span class="meta-label">Captured</span><span class="meta-value mono">-</span></div>
+    <div class="meta-item"><span class="meta-label">Engine</span><span class="meta-value mono">tier-1 static / CDP</span></div>
+    <div class="meta-item"><span class="meta-label">Status</span><span class="meta-value">Waiting for input</span></div>
+  `;
+
+  const emptyCards = [
+    { label: "LCP", value: "-", sub: "Waiting for capture" },
+    { label: "INP", value: "-", sub: "0 forced reflows" },
+    { label: "CLS", value: "-", sub: "No trace loaded" },
+    { label: "LoAF Blocking", value: "-", sub: "0 LoAFs" },
+    { label: "Dead JS + CSS", value: "-", sub: "Coverage pending" },
+    { label: "3P Blocking Share", value: "-", sub: "Origin ledger empty" }
+  ];
+  $("kpi-cards").innerHTML = emptyCards.map((c) => `
+    <div class="kpi-card">
+      <div class="kpi-label">${esc(c.label)}</div>
+      <div class="kpi-value">${esc(c.value)}</div>
+      <div class="kpi-sub">${esc(c.sub)}</div>
+    </div>
+  `).join("");
+
+  const fSvg = $("flamegraph-svg");
+  fSvg.innerHTML = "";
+  fSvg.setAttribute("viewBox", "0 0 600 120");
+  fSvg.style.minWidth = "";
+  fSvg.appendChild(svgEl("text", { x: 20, y: 60, fill: "var(--text-muted)", "font-size": 14 }, "No trace loaded. Capture an audit above or open Demo."));
+  $("loaf-inspector").innerHTML = `<h3>Frame / Script Inspector</h3><p class="muted">${esc(message || "Select or run an audit to inspect frame timings.")}</p>`;
+
+  const dSvg = $("dag-svg");
+  dSvg.innerHTML = "";
+  dSvg.setAttribute("viewBox", "0 0 600 120");
+  dSvg.appendChild(svgEl("text", { x: 20, y: 60, fill: "var(--text-muted)", "font-size": 14 }, "No trace loaded. Initiator DAG populates after audit."));
+  $("dag-details").innerHTML = '<p class="muted">No initiator data loaded.</p>';
+
+  $("invariant-badge-slot").innerHTML = '<span class="badge badge-info">Ready</span>';
+  $("prune-summary").innerHTML = "";
+  $("prune-invariant-detail").innerHTML = '<p class="muted">Run an audit with prune enabled to inspect dead CSS/JS hunks.</p>';
+  $("prune-hunks").innerHTML = "";
+  $("coverage-breakdown").innerHTML = '<p class="muted">No coverage breakdown available yet.</p>';
+  $("unified-diff-view").textContent = "No unified diff generated.";
+  $("quarantine-root").innerHTML = '<div class="card"><p class="muted">Quarantine A/B isolation comparison populates after capturing 1P-only vs 1P+3P runs.</p></div>';
+  $("diff-root").innerHTML = '<div class="card"><p class="muted">Select two server traces or click <strong>Demo Diff</strong> to inspect a statistical regression scorecard.</p></div>';
+  $("findings-root").innerHTML = '<div class="card"><p class="muted">Diagnostic findings populate after a static or CDP trace completes.</p></div>';
 }
 
 // --- Top Metadata & KPIs ---
@@ -1621,6 +1686,10 @@ function renderFindings(trace) {
 // --- Event Wiring ---
 function initControls() {
   $("trace-select").addEventListener("change", async (e) => {
+    if (!e.target.value) {
+      renderEmptyState("Ready for capture. Select a trace or run a live audit.");
+      return;
+    }
     if (e.target.value === "demo") {
       loadDemoTrace();
       return;
@@ -1637,11 +1706,15 @@ function initControls() {
     toast("Loaded built-in demo trace.");
   });
 
-  $("loaf-filter").addEventListener("change", () => renderFlamegraph(state.activeTrace));
-  $("loaf-zoom").addEventListener("input", () => renderFlamegraph(state.activeTrace));
+  $("loaf-filter").addEventListener("change", () => {
+    if (state.activeTrace) renderFlamegraph(state.activeTrace);
+  });
+  $("loaf-zoom").addEventListener("input", () => {
+    if (state.activeTrace) renderFlamegraph(state.activeTrace);
+  });
   $("btn-dag-reset").addEventListener("click", () => {
     state.selectedOrigin = null;
-    renderDAG(state.activeTrace);
+    if (state.activeTrace) renderDAG(state.activeTrace);
   });
 
   $("btn-copy-diff").addEventListener("click", async () => {
